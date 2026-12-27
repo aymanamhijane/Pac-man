@@ -3,6 +3,8 @@
 import sys
 
 from engine.parsing import ParseError, Parser
+from engine.maze import Maze
+from engine.geometry import Position, Direction
 
 
 def main() -> int:
@@ -15,7 +17,9 @@ def main() -> int:
     except ParseError as error:
         print(error, file=sys.stderr)
         return 1
-    print(config)  # TODO: start the game here
+
+    # TODO: start the game here
+
     return 0
 
 
