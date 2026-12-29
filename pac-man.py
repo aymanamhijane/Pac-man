@@ -5,7 +5,7 @@ import sys
 # from engine.parsing import ParseError, Parser
 # from engine.maze import Maze
 # from engine.geometry import Position, Direction
-# from engine.maze_loader import generate_maze
+# from engine.maze_loader import generate_maze, check_maze
 
 
 def main() -> int:
