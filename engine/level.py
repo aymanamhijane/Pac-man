@@ -7,6 +7,9 @@ from engine.maze_loader import generate_maze
 from engine.pathfinding import reachable_cells
 
 
+MAX_SEED: int = 2**31 - 1
+
+
 @dataclass
 class Level:
     """Everything that is placed in one level at its start.
@@ -24,6 +27,26 @@ class Level:
     ghost_starts: list[Position]
     pacgums: set[Position]
     super_pacgums: set[Position]
+
+
+def pick_seed(level_number: int, config_seed: int) -> int:
+    """Return the seed to use for a level.
+
+    Level 1 uses the seed from the config file, so it is the same
+    maze in every game. Every other level uses a random seed. The
+    random seed is never 0, because 0 means "random" in the maze
+    package and the real seed would be unknown.
+
+    Args:
+        level_number: The number of the level. The first level is 1.
+        config_seed: The seed from the config file.
+
+    Returns:
+        The seed for the maze and the pacgums of this level.
+    """
+    if level_number == 1:
+        return config_seed
+    return random.randint(1, MAX_SEED)
 
 
 def find_player_start(maze: Maze) -> Position:

@@ -35,7 +35,7 @@ class Parser:
         "points_per_pacgum": (10, 0, 1_000_000),
         "points_per_super_pacgum": (50, 0, 1_000_000),
         "points_per_ghost": (200, 0, 1_000_000),
-        "seed": (42, 0, 2**31 - 1),
+        "seed": (42, 1, 2**31 - 1),
         "level_max_time": (90, 1, 3600),
         "ghost_edible_duration": (8, 1, 60),
         "ghost_respawn_delay": (5, 1, 60),
