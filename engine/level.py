@@ -1,8 +1,29 @@
 import random
+from dataclasses import dataclass
 
 from engine.geometry import Position
 from engine.maze import Maze
+from engine.maze_loader import generate_maze
 from engine.pathfinding import reachable_cells
+
+
+@dataclass
+class Level:
+    """Everything that is placed in one level at its start.
+
+    Attributes:
+        maze: The maze of the level.
+        player_start: The cell where the player starts and respawns.
+        ghost_starts: The start cell of each ghost. The ghost number i
+            starts at item i.
+        pacgums: The cells that hold a pacgum.
+        super_pacgums: The cells that hold a super-pacgum.
+    """
+    maze: Maze
+    player_start: Position
+    ghost_starts: list[Position]
+    pacgums: set[Position]
+    super_pacgums: set[Position]
 
 
 def find_player_start(maze: Maze) -> Position:
@@ -62,3 +83,63 @@ def find_pacgum_cells(
     random_gen = random.Random(seed)
     picked_cells: list[Position] = random_gen.sample(sorted_cells, k=max_count)
     return set(picked_cells)
+
+
+def find_super_pacgum_cells(maze: Maze) -> set[Position]:
+    """Return the cells that hold a super-pacgum.
+
+    There is one super-pacgum in each corner of the maze.
+
+    Args:
+        maze: The maze of the level.
+
+    Returns:
+        The set of the four corner cells.
+    """
+    return set(maze.corners.copy())
+
+
+def find_ghost_starts(maze: Maze) -> list[Position]:
+    """Return the start cell of each ghost.
+
+    There is one ghost in each corner. The order is the same as
+    maze.corners: top-left, top-right, bottom-left, bottom-right.
+    The ghost number i starts at item i of the list.
+
+    Args:
+        maze: The maze of the level.
+
+    Returns:
+        The list of the four corner cells.
+    """
+    return maze.corners.copy()
+
+
+def build_level(width: int, height: int, seed: int, max_pacgums: int) -> Level:
+    """Build a level: generate the maze and place everything in it.
+
+    The same seed is used for the maze and for the choice of the
+    pacgum cells, so the same arguments always give the same level.
+
+    Args:
+        width: Number of columns of the maze.
+        height: Number of rows of the maze.
+        seed: Seed for the maze and for the pacgum choice.
+        max_pacgums: The maximum number of pacgums.
+
+    Returns:
+        The new level.
+
+    Raises:
+        MazeError: If the maze cannot be generated or is not usable.
+    """
+    maze: Maze = generate_maze(width, height, seed)
+    start: Position = find_player_start(maze)
+    level: Level = Level(
+        maze,
+        start,
+        find_ghost_starts(maze),
+        find_pacgum_cells(maze, start, max_pacgums, seed),
+        find_super_pacgum_cells(maze),
+    )
+    return level
